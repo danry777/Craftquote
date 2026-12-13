@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101510">
-  <meta name="description" content="CraftQuote — локальный калькулятор смет для небольших мебельных мастерских.">
+  <meta name="description" content="CraftQuote — калькулятор смет для мебельных мастерских.">
   <title>CraftQuote — калькулятор смет</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <div class="app-shell">
     <header class="topbar">
-      <a class="brand" href="#top" aria-label="CraftQuote, главная">
+      <a class="brand" href="#top" aria-label="CraftQuote">
         <span class="brand-mark">C<span>Q</span></span>
         <span><strong>CraftQuote</strong><small>WORKSHOP ESTIMATOR</small></span>
       </a>
@@ -32,48 +32,148 @@
       </section>
 
       <section class="project-panel panel">
-        <div class="section-heading"><div><p class="eyebrow">01 / ПРОЕКТ</p><h2>Детали заказа</h2></div><span class="section-index">CRAFT / 001</span></div>
+        <div class="section-heading">
+          <div><p class="eyebrow">01 / ПРОЕКТ</p><h2>Детали заказа</h2></div>
+          <span class="section-index">CRAFT / 001</span>
+        </div>
         <div class="project-grid">
-          <label class="field field-wide"><span>Название проекта</span><input id="project-name" type="text" maxlength="100" placeholder="Например, кухня для квартиры" autocomplete="off"></label>
-          <label class="field"><span>Клиент / объект</span><input id="client-name" type="text" maxlength="100" placeholder="Необязательно" autocomplete="off"></label>
-          <label class="field"><span>Валюта</span><select id="currency"><option value="RUB">RUB · ₽</option><option value="EUR">EUR · €</option><option value="USD">USD · $</option><option value="GBP">GBP · £</option></select></label>
+          <label class="field field-wide">
+            <span>Название проекта</span>
+            <input id="project-name" type="text" maxlength="100" placeholder="Например, кухня для квартиры">
+          </label>
+          <label class="field">
+            <span>Клиент / объект</span>
+            <input id="client-name" type="text" maxlength="100" placeholder="Необязательно">
+          </label>
+          <label class="field">
+            <span>Валюта</span>
+            <select id="currency">
+              <option value="RUB">RUB · ₽</option>
+              <option value="EUR">EUR · €</option>
+              <option value="USD">USD · $</option>
+              <option value="GBP">GBP · £</option>
+            </select>
+          </label>
         </div>
       </section>
 
       <section class="panel section-panel">
-        <div class="section-heading"><div><p class="eyebrow">02 / МАТЕРИАЛЫ</p><h2>Плитные материалы</h2><p class="section-description">Расчёт по площади с запасом на отходы. Не заменяет карту раскроя.</p></div><button class="button button-add" data-add="panels" type="button">＋ Добавить материал</button></div>
-        <div class="table-wrap"><table><thead><tr><th>Материал / деталь</th><th>Ширина, мм</th><th>Высота, мм</th><th>Кол-во</th><th>Лист, мм</th><th>Цена листа</th><th>Запас, %</th><th>Листы</th><th>Стоимость</th><th></th></tr></thead><tbody id="panels-rows"></tbody></table></div>
-        <p class="table-hint">Площадь всех деталей делится на площадь листа с учётом запаса. Реальное количество листов зависит от раскладки, направления текстуры и пропила.</p>
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">02 / МАТЕРИАЛЫ</p>
+            <h2>Плитные материалы</h2>
+            <p class="section-description">Укажите количество закупаемых листов и способ расчёта цены.</p>
+          </div>
+          <button class="button button-add" data-add="panels" type="button">＋ Добавить материал</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Материал</th>
+                <th>Листы, шт.</th>
+                <th>Размер листа, мм</th>
+                <th>Способ цены</th>
+                <th>Цена</th>
+                <th>Стоимость</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="panels-rows"></tbody>
+          </table>
+        </div>
+        <p class="table-hint">При цене за м² стоимость рассчитывается по площади целого листа, умноженной на количество листов. Размеры деталей и карта раскроя здесь не рассчитываются.</p>
       </section>
 
       <section class="panel section-panel">
-        <div class="section-heading"><div><p class="eyebrow">03 / КОМПЛЕКТАЦИЯ</p><h2>Кромка и фурнитура</h2></div></div>
-        <div class="subsection-title"><h3>Кромка</h3><span>Погонные метры</span></div>
-        <div class="table-wrap"><table class="compact-table"><thead><tr><th>Материал / деталь</th><th>Метры на единицу</th><th>Цена за метр</th><th>Итого</th><th></th></tr></thead><tbody id="edge-rows"></tbody></table></div>
-        <div class="subsection-title subsection-spaced"><h3>Фурнитура и комплектующие</h3><button class="button button-add button-small" data-add="fittings" type="button">＋ Добавить позицию</button></div>
-        <div class="table-wrap"><table class="compact-table"><thead><tr><th>Наименование</th><th>Количество</th><th>Цена за единицу</th><th>Итого</th><th></th></tr></thead><tbody id="fittings-rows"></tbody></table></div>
+        <div class="section-heading">
+          <div><p class="eyebrow">03 / КОМПЛЕКТАЦИЯ</p><h2>Кромка и фурнитура</h2></div>
+        </div>
+
+        <div class="subsection-title">
+          <h3>Кромка</h3>
+          <button class="button button-add button-small" data-add="edges" type="button">＋ Добавить кромку</button>
+        </div>
+        <div class="table-wrap">
+          <table class="compact-table">
+            <thead>
+              <tr><th>Тип / название</th><th>Метраж, м</th><th>Цена за метр</th><th>Итого</th><th></th></tr>
+            </thead>
+            <tbody id="edge-rows"></tbody>
+          </table>
+        </div>
+
+        <div class="subsection-title subsection-spaced">
+          <h3>Фурнитура и комплектующие</h3>
+          <button class="button button-add button-small" data-add="fittings" type="button">＋ Добавить позицию</button>
+        </div>
+        <div class="table-wrap">
+          <table class="compact-table">
+            <thead>
+              <tr><th>Наименование</th><th>Количество</th><th>Цена за единицу</th><th>Итого</th><th></th></tr>
+            </thead>
+            <tbody id="fittings-rows"></tbody>
+          </table>
+        </div>
       </section>
 
       <section class="panel section-panel">
-        <div class="section-heading"><div><p class="eyebrow">04 / ПРОИЗВОДСТВО</p><h2>Работа и дополнительные расходы</h2></div></div>
-        <div class="subsection-title"><h3>Работы</h3><button class="button button-add button-small" data-add="labor" type="button">＋ Добавить работу</button></div>
-        <div class="table-wrap"><table class="compact-table"><thead><tr><th>Операция</th><th>Часы</th><th>Ставка за час</th><th>Итого</th><th></th></tr></thead><tbody id="labor-rows"></tbody></table></div>
-        <div class="subsection-title subsection-spaced"><h3>Дополнительные расходы</h3><button class="button button-add button-small" data-add="extras" type="button">＋ Добавить расход</button></div>
-        <div class="table-wrap"><table class="compact-table"><thead><tr><th>Наименование</th><th>Количество</th><th>Цена за единицу</th><th>Итого</th><th></th></tr></thead><tbody id="extras-rows"></tbody></table></div>
+        <div class="section-heading">
+          <div><p class="eyebrow">04 / ПРОИЗВОДСТВО</p><h2>Работа и дополнительные расходы</h2></div>
+        </div>
+
+        <div class="subsection-title">
+          <h3>Работы и сборщики</h3>
+          <button class="button button-add button-small" data-add="labor" type="button">＋ Добавить работу</button>
+        </div>
+        <div class="table-wrap">
+          <table class="compact-table">
+            <thead>
+              <tr><th>Операция / сборщик</th><th>Оплата</th><th>Условия расчёта</th><th>Итого</th><th></th></tr>
+            </thead>
+            <tbody id="labor-rows"></tbody>
+          </table>
+        </div>
+        <p id="labor-warning" class="small-note" hidden></p>
+
+        <div class="subsection-title subsection-spaced">
+          <h3>Дополнительные расходы</h3>
+          <button class="button button-add button-small" data-add="extras" type="button">＋ Добавить расход</button>
+        </div>
+        <div class="table-wrap">
+          <table class="compact-table">
+            <thead>
+              <tr><th>Наименование</th><th>Количество</th><th>Цена за единицу</th><th>Итого</th><th></th></tr>
+            </thead>
+            <tbody id="extras-rows"></tbody>
+          </table>
+        </div>
       </section>
 
       <section class="bottom-grid">
         <div class="panel notes-panel">
-          <p class="eyebrow">05 / УСЛОВИЯ</p><h2>Наценка и примечания</h2>
+          <p class="eyebrow">05 / УСЛОВИЯ</p>
+          <h2>Наценка и примечания</h2>
           <div class="rate-grid">
-            <label class="field"><span>Наценка, %</span><input id="markup-percent" type="number" min="0" max="10000" step="0.1" value="0"></label>
-            <label class="field"><span>Налог, %</span><input id="tax-percent" type="number" min="0" max="100" step="0.1" value="0"></label>
+            <label class="field">
+              <span>Наценка, %</span>
+              <input id="markup-percent" type="number" min="0" max="10000" step="0.1" value="0">
+            </label>
+            <label class="field">
+              <span>Налог, %</span>
+              <input id="tax-percent" type="number" min="0" max="100" step="0.1" value="0">
+            </label>
           </div>
-          <label class="field notes-field"><span>Примечания к смете</span><textarea id="project-notes" rows="4" maxlength="1000" placeholder="Сроки, условия, допущения..."></textarea></label>
+          <label class="field notes-field">
+            <span>Примечания к смете</span>
+            <textarea id="project-notes" rows="4" maxlength="1000" placeholder="Сроки, условия, допущения..."></textarea>
+          </label>
           <p class="small-note">Налог рассчитывается после добавления наценки. Проверьте, подходит ли эта модель для вашей системы налогообложения.</p>
         </div>
+
         <aside class="panel total-panel" aria-live="polite">
-          <p class="eyebrow">06 / ИТОГО</p><h2>Расчёт стоимости</h2>
+          <p class="eyebrow">06 / ИТОГО</p>
+          <h2>Расчёт стоимости</h2>
           <div class="summary-lines">
             <div><span>Плитные материалы</span><strong id="sum-panels">—</strong></div>
             <div><span>Кромка</span><strong id="sum-edge">—</strong></div>
@@ -84,16 +184,34 @@
             <div><span>Наценка</span><strong id="sum-markup">—</strong></div>
             <div><span>Налог</span><strong id="sum-tax">—</strong></div>
           </div>
-          <div class="grand-total"><span>Цена для клиента</span><strong id="sum-total">—</strong></div>
-          <div class="total-actions"><button class="button button-primary" id="print-quote" type="button">Печать / PDF ↗</button><button class="button button-quiet" id="export-csv" type="button">Экспорт CSV</button></div>
+          <div class="grand-total">
+            <span>Цена для клиента</span>
+            <strong id="sum-total">—</strong>
+          </div>
+          <div class="total-actions">
+            <button class="button button-primary" id="print-quote" type="button">Печать / PDF ↗</button>
+            <button class="button button-quiet" id="export-csv" type="button">Экспорт CSV</button>
+          </div>
         </aside>
       </section>
 
       <section class="utility-bar">
-        <div><span class="save-indicator" id="save-status">● Черновик сохраняется локально</span><span class="utility-sub">Этот браузер хранит текущую смету на вашем устройстве.</span></div>
-        <div class="utility-actions"><button class="text-button" id="save-json" type="button">Скачать JSON</button><button class="text-button" id="load-json" type="button">Импорт JSON</button><input id="json-file" type="file" accept="application/json,.json" hidden></div>
+        <div>
+          <span class="save-indicator" id="save-status">● Черновик сохраняется локально</span>
+          <span class="utility-sub">Этот браузер хранит текущую смету на вашем устройстве.</span>
+        </div>
+        <div class="utility-actions">
+          <button class="text-button" id="save-json" type="button">Скачать JSON</button>
+          <button class="text-button" id="load-json" type="button">Импорт JSON</button>
+          <input id="json-file" type="file" accept="application/json,.json" hidden>
+        </div>
       </section>
-      <footer><span>CRAFTQUOTE · OPEN SOURCE</span><span>Сделано для небольших мастерских.</span><a href="https://github.com/" target="_blank" rel="noreferrer">GitHub ↗</a></footer>
+
+      <footer>
+        <span>CRAFTQUOTE · OPEN SOURCE</span>
+        <span>Сделано для небольших мастерских.</span>
+        <a href="https://github.com/" target="_blank" rel="noreferrer">GitHub ↗</a>
+      </footer>
     </main>
   </div>
   <script type="module" src="src/app.js"></script>
