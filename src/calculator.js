@@ -1,155 +1,152 @@
-/**
- * CraftQuote calculation engine.
- *
- * Dimensions: millimetres.
- * Areas: square metres.
- * Currency: selected by the user.
- *
- * Material calculation is an area-based estimate,
- * not an automatic cutting-layout optimizer.
- */
-
 export function toNumber(value, fallback = 0) {
   if (typeof value === 'number') {
     return Number.isFinite(value) ? value : fallback;
   }
-
-  if (typeof value !== 'string' || value.trim() === '') {
-    return fallback;
-  }
+  if (typeof value !== 'string' || value.trim() === '') return fallback;
 
   const parsed = Number(value.replace(',', '.'));
-
   return Number.isFinite(parsed) ? parsed : fallback;
 }
 
-function nonNegative(value) {
-  return Math.max(0, toNumber(value));
-}
+const nn = (value) => Math.max(0, toNumber(value));
 
 export function calculatePanelRow(row = {}) {
-  const widthMm = nonNegative(row.widthMm);
-  const heightMm = nonNegative(row.heightMm);
-  const quantity = nonNegative(row.quantity);
+  const quantity = nn(row.quantity);
+  const sheetWidthMm = nn(row.sheetWidthMm);
+  const sheetHeightMm = nn(row.sheetHeightMm);
+  const price = nn(row.price);
+  const sheetAreaM2 = sheetWidthMm * sheetHeightMm / 1_000_000;
 
-  const sheetWidthMm = nonNegative(row.sheetWidthMm);
-  const sheetHeightMm = nonNegative(row.sheetHeightMm);
-  const sheetPrice = nonNegative(row.sheetPrice);
+  const priceMode = row.priceMode === 'm2' ? 'm2' : 'sheet';
+  const unitCost = priceMode === 'm2'
+    ? sheetAreaM2 * price
+    : price;
 
-  const wastePercent = nonNegative(row.wastePercent);
-  const edgeMetersPerUnit = nonNegative(row.edgeMetersPerUnit);
-  const edgePricePerMeter = nonNegative(row.edgePricePerMeter);
-
-  const validSheet = sheetWidthMm > 0 && sheetHeightMm > 0;
-
-  const partAreaM2 =
-    (widthMm * heightMm * quantity) / 1_000_000;
-
-  const sheetAreaM2 = validSheet
-    ? (sheetWidthMm * sheetHeightMm) / 1_000_000
-    : 0;
-
-  const estimatedSheets =
-    validSheet && partAreaM2 > 0
-      ? Math.ceil(
-          (partAreaM2 * (1 + wastePercent / 100)) /
-          sheetAreaM2
-        )
-      : 0;
-
-  const panelCost = estimatedSheets * sheetPrice;
-
-  const edgeMeters = edgeMetersPerUnit * quantity;
-  const edgeCost = edgeMeters * edgePricePerMeter;
+  const panelCost = quantity * unitCost;
 
   return {
-    partAreaM2,
+    quantity,
     sheetAreaM2,
-    estimatedSheets,
+    unitCost,
     panelCost,
-    edgeMeters,
-    edgeCost,
-    total: panelCost + edgeCost,
-    validSheet
+    total: panelCost,
+    validSheet: sheetAreaM2 > 0
   };
 }
 
-export function calculateSimpleRow(row = {}) {
-  return (
-    nonNegative(row.quantity) *
-    nonNegative(row.unitPrice)
-  );
+export function calculateEdgeRow(row = {}) {
+  const meters = nn(row.meters);
+  const pricePerMeter = nn(row.pricePerMeter);
+  const total = meters * pricePerMeter;
+
+  return { meters, pricePerMeter, total };
 }
 
-export function calculateLaborRow(row = {}) {
-  return (
-    nonNegative(row.hours) *
-    nonNegative(row.hourlyRate)
-  );
+export function calculateSimpleRow(row = {}) {
+  return nn(row.quantity) * nn(row.unitPrice);
+}
+
+export function calculateLaborRow(row = {}, context = {}) {
+  if (row.mode === 'fixed') {
+    return nn(row.amount);
+  }
+
+  if (row.mode === 'percent') {
+    const base = nn(context.base);
+    return base * nn(row.percent) / 100;
+  }
+
+  return nn(row.hours) * nn(row.hourlyRate);
 }
 
 export function calculateEstimate(project = {}) {
-  const panels = Array.isArray(project.panels)
-    ? project.panels
-    : [];
-
-  const fittings = Array.isArray(project.fittings)
-    ? project.fittings
-    : [];
-
-  const labor = Array.isArray(project.labor)
-    ? project.labor
-    : [];
-
-  const extras = Array.isArray(project.extras)
-    ? project.extras
-    : [];
+  const panels = Array.isArray(project.panels) ? project.panels : [];
+  const edges = Array.isArray(project.edges) ? project.edges : [];
+  const fittings = Array.isArray(project.fittings) ? project.fittings : [];
+  const labor = Array.isArray(project.labor) ? project.labor : [];
+  const extras = Array.isArray(project.extras) ? project.extras : [];
 
   const panelDetails = panels.map(calculatePanelRow);
+  const edgeDetails = edges.map(calculateEdgeRow);
 
   const panelMaterials = panelDetails.reduce(
-    (sum, item) => sum + item.panelCost,
-    0
+    (sum, row) => sum + row.panelCost, 0
   );
 
-  const edgeBanding = panelDetails.reduce(
-    (sum, item) => sum + item.edgeCost,
-    0
+  const edgeBanding = edgeDetails.reduce(
+    (sum, row) => sum + row.total, 0
   );
 
   const hardware = fittings.reduce(
-    (sum, row) => sum + calculateSimpleRow(row),
-    0
-  );
-
-  const laborCost = labor.reduce(
-    (sum, row) => sum + calculateLaborRow(row),
-    0
+    (sum, row) => sum + calculateSimpleRow(row), 0
   );
 
   const otherCosts = extras.reduce(
-    (sum, row) => sum + calculateSimpleRow(row),
-    0
+    (sum, row) => sum + calculateSimpleRow(row), 0
   );
 
-  const directCost =
-    panelMaterials +
-    edgeBanding +
-    hardware +
-    laborCost +
-    otherCosts;
+  const fixedLabor = labor.reduce((sum, row) => {
+    return sum + (row.mode === 'percent'
+      ? 0
+      : calculateLaborRow(row));
+  }, 0);
 
-  const markupPercent = nonNegative(project.markupPercent);
-  const taxPercent = nonNegative(project.taxPercent);
+  const baseWithoutPercent =
+    panelMaterials + edgeBanding + hardware + otherCosts + fixedLabor;
 
-  const markupAmount =
-    directCost * markupPercent / 100;
+  const markupPercent = nn(project.markupPercent);
+  const taxPercent = nn(project.taxPercent);
 
-  const taxableAmount =
-    directCost + markupAmount;
+  const markupFactor = 1 + markupPercent / 100;
+  const taxFactor = 1 + taxPercent / 100;
 
-  const taxAmount =
-    taxableAmount * taxPercent / 100;
+  const percentRows = labor.filter(row => row.mode === 'percent');
+
+  let coefficient = 0;
+
+  for (const row of percentRows) {
+    let factor = 1;
+
+    if (row.base === 'markup') {
+      factor = markupFactor;
+    } else if (row.base === 'final') {
+      factor = markupFactor * taxFactor;
+    }
+
+    coefficient += nn(row.percent) / 100 * factor;
+  }
+
+  const laborWarning = coefficient >= 0.999999;
+  const percentLaborTotal = laborWarning
+    ? 0
+    : coefficient * baseWithoutPercent / (1 - coefficient);
+
+  const percentBase = baseWithoutPercent + percentLaborTotal;
+
+  const laborDetails = labor.map(row => {
+    if (row.mode !== 'percent') {
+      return calculateLaborRow(row);
+    }
+
+    let factor = 1;
+
+    if (row.base === 'markup') {
+      factor = markupFactor;
+    } else if (row.base === 'final') {
+      factor = markupFactor * taxFactor;
+    }
+
+    return laborWarning
+      ? 0
+      : nn(row.percent) / 100 * factor * percentBase;
+  });
+
+  const laborCost = fixedLabor + percentLaborTotal;
+  const directCost = baseWithoutPercent + percentLaborTotal;
+
+  const markupAmount = directCost * markupPercent / 100;
+  const taxableAmount = directCost + markupAmount;
+  const taxAmount = taxableAmount * taxPercent / 100;
 
   return {
     panelMaterials,
@@ -161,6 +158,9 @@ export function calculateEstimate(project = {}) {
     markupAmount,
     taxAmount,
     total: taxableAmount + taxAmount,
-    panelDetails
+    panelDetails,
+    edgeDetails,
+    laborDetails,
+    laborWarning
   };
 }
