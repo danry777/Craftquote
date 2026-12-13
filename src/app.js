@@ -6,6 +6,8 @@ import {
   toNumber
 } from './calculator.js';
 
+const nn = (value) => Math.max(0, toNumber(value));
+
 const STORAGE_KEY = 'craftquote.current.v2';
 const OLD_STORAGE_KEY = 'craftquote.current.v1';
 const $ = selector => document.querySelector(selector);
