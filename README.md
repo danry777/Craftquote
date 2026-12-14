@@ -1,76 +1,88 @@
-# CraftQuote
+CraftQuote
 
-**A lightweight, privacy-first cost estimator for small custom furniture workshops.**
+A free, browser-based cost estimator for small custom furniture workshops.
 
-CraftQuote helps a workshop prepare a first-pass estimate for a custom order. It combines panel materials, edge banding, hardware, labour, additional expenses, markup, and optional tax in one browser-based worksheet.
+CraftQuote helps small furniture workshops prepare cost estimates for custom orders. It brings materials, edge banding, hardware, labour, additional expenses, markup, and tax into one simple interface.
 
-- No account, backend, database, or build step.
-- No third-party JavaScript dependencies.
-- Drafts are stored in the current browser using `localStorage`.
-- Export and import estimates as JSON; export line items as CSV.
-- Print a clean estimate or save it as PDF using the browser's print dialog.
-- Responsive layout and Russian-language interface.
+Live demo: https://danry777.github.io/Craftquote/
+Repository: https://github.com/danry777/craftquote
 
-## Run locally
+Features
 
-1. Download or clone this repository.
-2. Open `index.html` in a modern browser.
-3. Start a new estimate and add the rows you need.
+- Panel materials: calculate costs by sheet or by square metre.
+- Edge banding: track metres and price per metre separately.
+- Hardware and additional expenses: calculate totals from quantity and unit price.
+- Labour costs: fixed payment, hourly payment, or percentage-based payment.
+- Markup and tax: configure percentages and calculate the final customer price.
+- Export: download estimates as JSON or CSV.
+- PDF: print an estimate or save it as PDF through the browser's print dialog.
+- Local storage: keep the current draft in the browser without creating an account.
 
-Some browsers restrict JavaScript modules when an HTML file is opened directly. If that happens, run a local static server from the repository folder:
+Privacy
 
-```bash
+CraftQuote is a client-side application. It does not require an account or a backend server. Estimate data is stored in the browser's local storage and is not uploaded to a CraftQuote server.
+
+Use JSON export to create backups. Clearing browser data or switching devices may make locally stored estimates unavailable.
+
+Getting started
+
+Open the "live demo" (https://danry777.github.io/Craftquote/).
+
+To run the project locally:
+
+1. Clone or download this repository.
+2. Open a terminal in the project directory.
+3. Start a local static server:
+
 python -m http.server 8000
-```
 
-Then open `http://localhost:8000`.
+4. Open http://localhost:8000 in your browser.
 
-## Try the example
+A local server is recommended because the application uses JavaScript modules.
 
-Import [`examples/demo-estimate.json`](examples/demo-estimate.json) in the app using **Import JSON** to see a filled sample estimate. All prices and dimensions in the example are fictional.
+Calculation overview
 
-## Publish a live demo with GitHub Pages
+Panel materials
 
-The repository includes a GitHub Actions workflow for publishing the static app. After pushing the `main` branch, open **Settings → Pages** in the GitHub repository and set the build source to **GitHub Actions**. The workflow will publish the app on subsequent pushes.
+Each row supports two pricing methods:
 
-## How calculations work
+- Price per sheet: number of sheets × price per sheet.
+- Price per m²: number of sheets × sheet area × price per m².
 
-### Panel materials
+Sheet dimensions are entered in millimetres.
 
-For each material row, CraftQuote calculates the total part area and estimates the number of sheets:
+Edge banding
 
-`ceil((total part area × (1 + waste percentage)) / sheet area)`
+Edge banding is calculated separately:
 
-The sheet estimate is multiplied by the sheet price. Edge banding is calculated separately from metres per unit, quantity, and price per metre.
+"Length in metres × price per metre"
 
-**Important:** this is an area-based budgeting estimate, not a cutting-pattern optimiser. It does not guarantee that all parts fit on the calculated number of sheets. A real cutting plan must account for part arrangement, grain direction, saw kerf, defects, trim allowances, and usable sheet dimensions. Verify sheet quantities before purchasing materials or quoting a fixed price.
+Other costs
 
-### Final price
+Hardware and additional expenses use:
 
-1. Direct cost = panels + edge banding + hardware + labour + additional expenses.
-2. Markup = direct cost × markup percentage.
-3. Tax = (direct cost + markup) × tax percentage.
-4. Client price = direct cost + markup + tax.
+"Quantity × unit price"
 
-The tax calculation is a simple configurable estimate, not tax or accounting advice. Adapt it to local rules and the workshop's tax status.
+Labour
 
-## Tests
+Labour can be entered as:
 
-Requires Node.js 20 or newer. No packages need to be installed.
+- Fixed payment
+- Hourly payment
+- Percentage of a selected cost basis
 
-```bash
-npm run check
-npm test
-```
+Final estimate
 
-## Privacy
+The final estimate combines direct costs, markup, and tax. Percentage-based labour is included in the calculation.
 
-The app has no server and does not transmit estimate data. Data is saved only in the browser's local storage. Clearing browser data or using a different browser/device may remove or hide the draft. Use JSON export for backups. Do not enter sensitive customer information on a shared device.
+Important: CraftQuote is a budgeting tool, not a cutting-pattern optimiser, accounting system, or tax calculator. Verify material quantities, workshop costs, and tax settings before sending a final quote to a customer.
 
-## Contributing
+Contributing
 
-Bug reports, calculation edge cases, accessibility improvements, translations, and feature proposals are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
+Bug reports, calculation edge cases, accessibility improvements, translations, and feature suggestions are welcome.
 
-## License
+Please read "CONTRIBUTING.md" (CONTRIBUTING.md) before opening an issue or pull request. Do not include private customer information or confidential estimates.
 
-MIT. See [LICENSE](LICENSE).
+License
+
+CraftQuote is distributed under the MIT License. See "LICENSE" (LICENSE).
