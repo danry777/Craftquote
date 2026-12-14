@@ -17,6 +17,16 @@ Features
 - Export: download estimates as JSON or CSV.
 - PDF: print an estimate or save it as PDF through the browser's print dialog.
 - Local storage: keep the current draft in the browser without creating an account.
+## Screenshots
+
+### Main interface
+![CraftQuote main interface](screenshots/main.png)
+
+### Cost calculation
+![Cost calculation](screenshots/calculation.png)
+
+### PDF estimate
+![PDF estimate](screenshots/pdf.png) 
 
 Privacy
 
