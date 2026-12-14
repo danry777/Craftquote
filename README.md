@@ -20,13 +20,13 @@ Features
 ## Screenshots
 
 ### Main interface
-![CraftQuote main interface](screenshots/main.png)
+![CraftQuote main interface](Screenshot_20261213_232749_Chrome.jpg)
 
 ### Cost calculation
-![Cost calculation](screenshots/calculation.png)
+![Cost calculation](Screenshot_20261213_233206_PrintSpooler.jpg)
 
 ### PDF estimate
-![PDF estimate](screenshots/pdf.png) 
+![PDF estimate](Screenshot_20261213_232749_Chrome.jpg) 
 
 Privacy
 
