@@ -1,9 +1,14 @@
-# Changelog
+Changelog
 
-## 1.0.0 — 2026-12-13
+1.0.0 — 2026-12-13
 
 - Initial public release.
-- Added panel material and edge banding estimates.
-- Added hardware, labour, additional expenses, markup, and configurable tax.
-- Added local draft persistence, JSON import/export, CSV export, and print styles.
-- Added unit tests and GitHub Actions workflows for tests and Pages deployment.
+- Added panel material cost calculation by sheet and by square metre.
+- Added separate edge banding calculations.
+- Added hardware and additional expenses.
+- Added fixed, hourly, and percentage-based labour costs.
+- Added markup and configurable tax calculations.
+- Added local draft storage.
+- Added JSON import/export and CSV export.
+- Added print styles for PDF export through the browser.
+- Added GitHub Pages deployment.
